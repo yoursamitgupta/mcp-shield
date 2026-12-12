@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { McpShieldInterceptor } from '../src/index.ts';
+import { loadPolicyConfig, McpShieldInterceptor, redactPii } from '../src/index.ts';
 
-describe('@sys1/mcp-shield', () => {
+describe('@sys1/mcp-shield (mcp-guard)', () => {
   const shield = McpShieldInterceptor.createLocal();
 
   it('allows benign read-only MCP tool calls under 35ms', async () => {
@@ -63,5 +63,14 @@ describe('@sys1/mcp-shield', () => {
     assert.equal(res.passThrough, false);
     assert.equal(res.errorResponse?.error?.code, -32600);
     assert.equal(res.errorResponse?.id, 42);
+  });
+
+  it('redacts PII and loads zero-config default policies', () => {
+    const clean = redactPii('user=alice@example.com key=sk-1234567890abcdef1234');
+    assert.ok(!clean.includes('alice@example.com'));
+    assert.ok(!clean.includes('sk-1234567890abcdef1234'));
+    const policy = loadPolicyConfig();
+    assert.equal(policy.redactPii, true);
+    assert.ok(policy.rules.length >= 4);
   });
 });

@@ -1,18 +1,21 @@
 {
   "name": "@sys1/mcp-shield",
-  "version": "0.1.0",
-  "description": "Sub-35ms local System-1 MCP tool-call security and indirect prompt-injection firewall",
+  "version": "0.2.0",
+  "description": "MCPShield (mcp-guard) — Sub-50ms local MCP security & policy firewall with stdio/SSE proxy, PII redaction, and JSONL audit logs",
   "type": "module",
   "main": "./src/index.ts",
   "bin": {
-    "mcp-shield": "./bin/mcp-shield.ts"
+    "mcp-shield": "./bin/mcp-shield.ts",
+    "mcp-guard": "./bin/mcp-shield.ts"
   },
   "scripts": {
     "test": "node --test test/suite.test.ts",
-    "benchmark": "node scripts/benchmark.ts"
+    "demo": "node bin/mcp-shield.ts demo",
+    "benchmark": "node benchmarks/run.ts"
   },
   "keywords": [
     "mcp",
+    "mcp-guard",
     "security",
     "prompt-injection",
     "onnx",
@@ -20,8 +23,8 @@
     "firewall",
     "ai-agents"
   ],
-  "author": "Amit Gupta",
-  "license": "MIT",
+  "author": "Amit Kumar Gupta",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22.0.0"
   },
