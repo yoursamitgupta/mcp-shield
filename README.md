@@ -11,13 +11,13 @@
 npm run demo
 ```
 
-### Cursor / Claude Desktop (`mcp.json`)
+### Cursor (`~/.cursor/mcp.json`) & Claude Desktop
 ```json
 {
   "mcpServers": {
     "mcp-guard-proxy": {
       "command": "npx",
-      "args": ["@sys1/mcp-shield", "proxy", "--stdio", "--audit-log", "./mcp-audit.jsonl"]
+      "args": ["-y", "mcp-guard", "--preset", "strict-readonly", "--", "npx", "-y", "@modelcontextprotocol/server-filesystem", "."]
     }
   }
 }

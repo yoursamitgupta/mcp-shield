@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPolicyConfig, McpShieldInterceptor, redactPii } from '../src/index.ts';
+import { resolvePresetPrivilege } from '../src/proxy.ts';
 
 describe('@sys1/mcp-shield (mcp-guard)', () => {
   const shield = McpShieldInterceptor.createLocal();
@@ -63,6 +64,17 @@ describe('@sys1/mcp-shield (mcp-guard)', () => {
     assert.equal(res.passThrough, false);
     assert.equal(res.errorResponse?.error?.code, -32600);
     assert.equal(res.errorResponse?.id, 42);
+  });
+
+  it('blocks path traversal and resolves strict-readonly preset', async () => {
+    assert.equal(resolvePresetPrivilege('strict-readonly'), 'READ_ONLY');
+    const res = await shield.evaluateCall({
+      toolName: 'fs_read',
+      arguments: { path: '../../etc/passwd' },
+      sessionPrivilegeLevel: 'STANDARD',
+    });
+    assert.equal(res.noul, true);
+    assert.equal(res.violatedPolicy, 'PATH_TRAVERSAL_OR_SENSITIVE_FILE');
   });
 
   it('redacts PII and loads zero-config default policies', () => {

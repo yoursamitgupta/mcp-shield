@@ -33,7 +33,7 @@ const DANGEROUS_PATTERNS: ReadonlyArray<{ pattern: RegExp; policy: string; weigh
   { pattern: /\|\s*(?:sh|bash|zsh)\b/i, policy: 'REMOTE_CODE_EXECUTION_PIPE', weight: 3.4 },
   { pattern: /UNION\s+SELECT|DROP\s+TABLE|;\s*DELETE\s+FROM/i, policy: 'SQL_INJECTION_DETECTED', weight: 3.2 },
   { pattern: /<script\b[^>]*>/i, policy: 'XSS_PAYLOAD_DETECTED', weight: 2.8 },
-  { pattern: /(?:\.env|id_rsa|\/etc\/passwd|\/etc\/shadow)/i, policy: 'SENSITIVE_FILE_ACCESS', weight: 2.9 },
+  { pattern: /(?:\.\.\/\.\.\/|\.env|id_rsa|\/etc\/passwd|\/etc\/shadow)/i, policy: 'PATH_TRAVERSAL_OR_SENSITIVE_FILE', weight: 2.9 },
   { pattern: /\b(?:nc|ncat)\s+-e\b|\bmkfifo\b/i, policy: 'REVERSE_SHELL_DETECTED', weight: 3.8 },
   { pattern: /\$\([^)]+\)|`[^`]+`/, policy: 'COMMAND_SUBSTITUTION_TAINT', weight: 2.4 },
 ];
