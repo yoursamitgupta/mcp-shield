@@ -1,8 +1,8 @@
-# @sys1/mcp-shield
+# MCPShield (`@sys1/mcp-shield`)
 
-**Sub-35ms System-1 MCP Tool-Call Security & Indirect Prompt-Injection Firewall**
+**Sub-35ms MCP Tool-Call Security & Indirect Prompt-Injection Firewall**
 
-`@sys1/mcp-shield` is a deterministic inline JSON-RPC proxy and evaluator for Model Context Protocol (MCP) tool calls. Instead of routing tool arguments to a slow, expensive secondary LLM (~1500ms), it evaluates tool names, privilege levels, and serialized arguments locally in **< 35ms** and returns typed primitives (`noul`, `score`, `choice`).
+**MCPShield** is a deterministic inline JSON-RPC proxy and evaluator for Model Context Protocol (MCP) tool calls. Instead of routing tool arguments to a slow, expensive secondary LLM (~1500ms), it evaluates tool names, privilege levels, and serialized arguments locally in **< 35ms** and returns typed primitives (`noul`, `score`, `choice`).
 
 ## Quick Start
 
