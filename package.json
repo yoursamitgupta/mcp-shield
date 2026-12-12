@@ -1,0 +1,31 @@
+{
+  "name": "@sys1/mcp-shield",
+  "version": "0.1.0",
+  "description": "Sub-35ms local System-1 MCP tool-call security and indirect prompt-injection firewall",
+  "type": "module",
+  "main": "./src/index.ts",
+  "bin": {
+    "mcp-shield": "./bin/mcp-shield.ts"
+  },
+  "scripts": {
+    "test": "node --test test/suite.test.ts",
+    "benchmark": "node scripts/benchmark.ts"
+  },
+  "keywords": [
+    "mcp",
+    "security",
+    "prompt-injection",
+    "onnx",
+    "system-1",
+    "firewall",
+    "ai-agents"
+  ],
+  "author": "Amit Gupta",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "^1.19.0"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.onnx
+*.onnx.data
+__pycache__/
+.DS_Store
