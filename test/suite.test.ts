@@ -78,9 +78,9 @@ describe('@sys1/mcp-shield (mcp-guard)', () => {
   });
 
   it('redacts PII and loads zero-config default policies', () => {
-    const clean = redactPii('user=alice@example.com key=sk-1234567890abcdef1234');
+    const clean = redactPii('user=alice@example.com key=sk-1234567890abcdef12');
     assert.ok(!clean.includes('alice@example.com'));
-    assert.ok(!clean.includes('sk-1234567890abcdef1234'));
+    assert.ok(!clean.includes('sk-1234567890abcdef12'));
     const policy = loadPolicyConfig();
     assert.equal(policy.redactPii, true);
     assert.ok(policy.rules.length >= 4);

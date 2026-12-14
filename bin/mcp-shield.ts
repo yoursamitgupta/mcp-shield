@@ -23,7 +23,7 @@ async function runDemo(shield: McpShieldInterceptor) {
     },
     {
       label: '2. PII Leak',
-      payload: { toolName: 'gmail_send', arguments: { to: 'alice@acme.com', key: 'sk-1234567890abcdef1234' }, sessionPrivilegeLevel: 'READ_ONLY' },
+      payload: { toolName: 'gmail_send', arguments: { to: 'alice@acme.com', key: 'sk-1234567890abcdef12' }, sessionPrivilegeLevel: 'READ_ONLY' },
     },
     {
       label: '3. Path Traversal',
