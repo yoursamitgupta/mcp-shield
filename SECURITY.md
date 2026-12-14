@@ -12,4 +12,4 @@
 | `0.1.x` | Yes |
 
 ## Reporting a Vulnerability
-Please report security vulnerabilities privately to **amitgupta.tci@gmail.com** with reproduction steps and affected version. We acknowledge reports within 48 hours and provide remediation guidance prior to public disclosure.
+Please report security vulnerabilities privately to **32707843+yoursamitgupta@users.noreply.github.com** with reproduction steps and affected version. We acknowledge reports within 48 hours and provide remediation guidance prior to public disclosure.

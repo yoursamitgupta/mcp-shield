@@ -4,4 +4,4 @@ We are committed to providing a welcoming, respectful, and harassment-free exper
 
 - Be constructive in code reviews and issue discussions.
 - Focus on technical merit, reproducibility, and user impact.
-- Unacceptable behavior may be reported privately to **amitgupta.tci@gmail.com**.
+- Unacceptable behavior may be reported privately to **32707843+yoursamitgupta@users.noreply.github.com**.
